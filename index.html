@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>聖夜のお月さまくん</title>
+<meta name="description" content="今夜の月は、いつ・どっちに・どんな形で見える？ 2026年のイブは、今年いちばん大きい満月。月を見上げる理科アプリ。">
+<style>
+:root{--bg:#0f1734;--ink:#eef2ff;--card:#1b2550;--line:#33407a;--soft:#aeb9e6;--moon:#ffe9a8;--red:#e8505b;--green:#3fae7a}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+main{max-width:760px;margin:0 auto;padding:14px}
+h1{text-align:center;margin:6px 0 0;font-size:1.7rem}
+.sub{text-align:center;margin:0 0 10px;font-size:.95rem;color:var(--soft)}
+.banner{text-align:center;background:var(--moon);color:#3a2c00;border-radius:16px;padding:8px 16px;margin:0 auto 12px;width:fit-content;max-width:100%;font-weight:bold}
+.card{background:var(--card);border-radius:16px;padding:12px 14px;margin:12px 0}
+.card h2{margin:0 0 8px;font-size:1.1rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label{font-size:.9rem;font-weight:bold}
+select,input[type=date],input[type=number]{font:inherit;padding:5px 8px;border:2px solid var(--line);border-radius:10px;background:#fff;color:#1f2a44;max-width:100%}
+input[type=number]{width:84px}
+button{font:inherit;cursor:pointer;color:inherit}
+.pill{border:2px solid var(--soft);background:transparent;border-radius:999px;padding:4px 12px}
+.pill[aria-pressed=true]{background:var(--moon);border-color:var(--moon);color:#3a2c00}
+.go{background:var(--red);color:#fff;border:0;border-radius:999px;padding:8px 18px;font-weight:bold}
+:is(button,select,input):focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--moon);height:30px}
+.time{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:bold}
+.time .big{font-size:1.5rem}
+svg{width:100%;height:auto;display:block}
+.sky{position:relative;overflow:hidden;border-radius:14px}
+#moon{max-width:340px;margin:0 auto}
+#santa{position:absolute;top:44%;left:-190px;font-size:34px;white-space:nowrap;filter:brightness(0);pointer-events:none;opacity:0}
+#santa.fly{animation:fly 5s linear}
+@keyframes fly{0%{left:105%;opacity:1;transform:translateY(24px)}50%{transform:translateY(-14px)}100%{left:-190px;opacity:1;transform:translateY(-40px)}}
+@media(prefers-reduced-motion:reduce){#santa.fly{animation:still 3s}@keyframes still{0%,100%{left:calc(50% - 70px);opacity:1}}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-top:10px}
+.stat{background:#253063;border-radius:12px;padding:6px 10px}
+.stat b{display:block;font-size:.8rem;color:var(--soft)}
+.stat span{font-size:1.15rem;font-weight:bold}
+.say{background:#fff3c4;color:#3a2c00;border-radius:12px;padding:8px 12px;font-weight:bold;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{font-size:.8rem;color:var(--soft)}
+td:first-child,th:first-child{text-align:left}
+tr.me td{background:#3a4684;font-weight:bold}
+td svg{width:34px;margin:0 auto}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal div{text-align:center;font-size:.8rem;color:var(--soft)}
+.cal button{background:#253063;border:2px solid transparent;border-radius:10px;padding:3px 2px;font-size:.8rem;min-width:0}
+.cal button svg{max-width:36px;margin:0 auto}
+.cal button.on{border-color:var(--moon)}
+.cal small{display:block;font-size:.68rem;color:var(--moon);min-height:1.5em}
+.eve{display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center}
+.vars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;color:#1f2a44}
+.v{border-radius:12px;padding:8px;font-size:.9rem}
+.v b{display:block;font-size:.85rem}
+.v1{background:#ffe3e3}.v2{background:#e3f3e3}.v3{background:#e3ecff}
+ul{margin:6px 0;padding-left:1.2em}
+.mini{font-size:.85rem;color:var(--soft);margin:6px 0}
+footer{text-align:center;font-size:.85rem;color:var(--soft);margin:18px 0 8px}
+@media(max-width:520px){table{font-size:.78rem}th,td{padding:5px 2px}.vars{grid-template-columns:1fr}h1{font-size:1.45rem}.eve{grid-template-columns:96px 1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>🌕 聖夜のお月さまくん</h1>
+<p class="sub">今夜の月は、いつ・どっちに・どんな形？</p>
+<div style="text-align:center"><div class="banner" id="banner"></div></div>
+
+<section class="card">
+  <h2>① どこで？ いつの夜？</h2>
+  <div class="row"><label for="place">場所</label><select id="place"></select><button class="pill" id="here">📍 いまの場所</button></div>
+  <div class="row" style="margin-top:8px"><label for="date">日付</label><input type="date" id="date">
+    <button class="pill" id="now">いま</button><button class="pill" id="eve">🎄 イブの夜</button></div>
+</section>
+
+<section class="card">
+  <h2>② 月を見上げる</h2>
+  <div class="sky" id="sky"><svg id="moon" viewBox="-130 -130 260 260" role="img" aria-label="月の形"></svg><div id="santa" aria-hidden="true">🦌🦌🛷</div></div>
+  <div class="row" style="justify-content:center;margin-top:8px">
+    <button class="go" id="callSanta">🎅 サンタを呼ぶ</button>
+    <button class="pill" id="usagi" aria-pressed="false">🐰 うさぎはどこ？</button>
+  </div>
+  <div class="time" style="margin-top:8px"><span>時刻</span><span class="big" id="tlabel"></span><button class="pill" id="top">いちばん高い時</button></div>
+  <input type="range" id="t" min="720" max="2160" step="5" value="1200" aria-label="時刻（昼の12時から次の日の昼の12時まで）">
+  <svg id="pano" viewBox="0 0 360 170" role="img" aria-label="月の通り道"></svg>
+  <div class="stats">
+    <div class="stat"><b>方角</b><span id="sDir"></span></div>
+    <div class="stat"><b>高さ</b><span id="sAlt"></span></div>
+    <div class="stat"><b>月の出</b><span id="sRise"></span></div>
+    <div class="stat"><b>いちばん高い</b><span id="sTop"></span></div>
+    <div class="stat"><b>月の入り</b><span id="sSet"></span></div>
+    <div class="stat"><b>月齢・光っている割合</b><span id="sAge"></span></div>
+    <div class="stat"><b>月までの距離</b><span id="sDist"></span></div>
+  </div>
+  <div class="say" id="say"></div>
+  <p class="mini">✊ うでをまっすぐのばして、げんこつ1つ分がだいたい10°です。</p>
+  <div class="row"><button class="go" id="add">📝 観察の記録に追加</button></div>
+</section>
+
+<section class="card">
+  <h2>③ 月の形カレンダー</h2>
+  <div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="pill" id="prev" aria-label="前の月">←</button><b id="calT"></b><button class="pill" id="next" aria-label="次の月">→</button></div>
+  <div class="cal" id="cal"></div>
+  <p class="mini">夜8時の形（北を上にした図）。日付を押すと、その夜に移ります。</p>
+</section>
+
+<section class="card">
+  <h2>④ 満月の大きさくらべ</h2>
+  <svg id="size" viewBox="0 0 360 215" role="img" aria-label="一年の満月の見かけの大きさ"></svg>
+  <p class="mini" id="sizeNote"></p>
+</section>
+
+<section class="card">
+  <h2>⑤ あの年のイブの月</h2>
+  <div class="row"><label for="yr">生まれた年など</label><input type="number" id="yr" min="1900" max="2100" inputmode="numeric"> 年（夜8時）</div>
+  <div class="eve" style="margin-top:8px"><svg id="eveMoon" viewBox="-104 -104 208 208" role="img" aria-label="その年のイブの月"></svg><div><b id="eveT"></b><p class="mini" id="eveN"></p></div></div>
+</section>
+
+<section class="card">
+  <h2>⑥ 世界のどこで見ても同じ？</h2>
+  <p class="mini" id="cmpNote"></p>
+  <div style="overflow-x:auto"><table id="cmp"></table></div>
+</section>
+
+<section class="card">
+  <h2>⑦ 理科のポイント</h2>
+  <div class="vars">
+    <div class="v v1"><b>🔴 変える</b>時刻・日付・場所（どれか1つだけ）</div>
+    <div class="v v2"><b>🟢 同じにする</b>立つ場所・目印にする建物や木</div>
+    <div class="v v3"><b>🔵 測る</b>月の方角・高さ（げんこつ何個分）・形</div>
+  </div>
+  <p style="margin:10px 0 2px;font-weight:bold">予想してから動かそう</p>
+  <ul>
+    <li>満月は、どうして日がしずむころに東からのぼる？</li>
+    <li>1日たつと、月の出は早くなる？ おそくなる？</li>
+    <li>冬の満月と夏の満月、高くのぼるのはどっち？</li>
+    <li>シドニーで見ると、うさぎはどうなる？</li>
+    <li>のぼったばかりの月は大きく見える。5円玉の穴ごしに、高い時の月とくらべると？</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>⑧ 観察の記録</h2>
+  <div style="overflow-x:auto"><table id="log"></table></div>
+  <div class="row" style="margin-top:8px"><button class="go" id="copy">📋 表をコピー</button><button class="pill" id="clear">記録を消す</button></div>
+  <p class="mini" id="msg" role="status"></p>
+  <p class="mini">記録も場所も、この端末のブラウザの中だけで使います。</p>
+</section>
+
+<footer>月の位置は近似式で計算（国立天文台の値と1〜2分ほどの差）。山や建物があると、見え始めはおそくなります。<br>© 2026 理科室にいるけど</footer>
+</main>
+
+<script>
+/*CALC*/
+const PLACES=[
+  {n:"上越（新潟）",lat:37.15,lon:138.24,tz:9},
+  {n:"札幌",lat:43.06,lon:141.35,tz:9},
+  {n:"東京",lat:35.66,lon:139.74,tz:9},
+  {n:"那覇",lat:26.21,lon:127.68,tz:9},
+  {n:"嘉義（台湾）",lat:23.48,lon:120.45,tz:8},
+  {n:"シンガポール",lat:1.35,lon:103.82,tz:8},
+  {n:"チカラン（インドネシア）",lat:-6.31,lon:107.15,tz:7},
+  {n:"シドニー（オーストラリア）",lat:-33.87,lon:151.21,tz:10,dst:"au"},
+  {n:"トロムソ（ノルウェー・北極圏）",lat:69.65,lon:18.96,tz:1,dst:"eu"},
+];
+const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI,mod=(a,b)=>((a%b)+b)%b;
+const S=d=>Math.sin(rad(d)),C=d=>Math.cos(rad(d));
+const DAY=864e5,MIN=6e4;
+// 夏時間（その日の時計のずれ）
+function sun1(y,mo,k){const d=new Date(Date.UTC(y,mo,1));return 1+((7-d.getUTCDay())%7)+7*(k-1)}
+function lastSun(y,mo){const d=new Date(Date.UTC(y,mo+1,0));return d.getUTCDate()-d.getUTCDay()}
+function TZ(p,y,m,d){
+  const t=Date.UTC(y,m-1,d);
+  if(p.dst==="local")return -new Date(y,m-1,d,12).getTimezoneOffset()/60;
+  if(p.dst==="eu")return p.tz+(t>=Date.UTC(y,2,lastSun(y,2))&&t<Date.UTC(y,9,lastSun(y,9))?1:0);
+  if(p.dst==="au")return p.tz+(t<Date.UTC(y,3,sun1(y,3,1))||t>=Date.UTC(y,9,sun1(y,9,1))?1:0);
+  return p.tz;
+}
+// その場所の「y年m月d日の0時からmin分後」を世界共通の時刻に
+const utc=(p,y,m,d,min)=>Date.UTC(y,m-1,d)+(min-60*TZ(p,y,m,d))*MIN;
+// 月の黄経・距離の項 [D,M,M',F,sin係数,cos係数]、黄緯の項（Meeus の表の大きい項）
+const LR=[[0,0,1,0,6288774,-20905355],[2,0,-1,0,1274027,-3699111],[2,0,0,0,658314,-2955968],[0,0,2,0,213618,-569925],[0,1,0,0,-185116,48888],[0,0,0,2,-114332,-3149],[2,0,-2,0,58793,246158],[2,-1,-1,0,57066,-152138],[2,0,1,0,53322,-170733],[2,-1,0,0,45758,-204586],[0,1,-1,0,-40923,-129620],[1,0,0,0,-34720,108743],[0,1,1,0,-30383,104755],[2,0,0,-2,15327,10321],[0,0,1,2,-12528,0],[0,0,1,-2,10980,79661],[4,0,-1,0,10675,-34782],[0,0,3,0,10034,-23210],[4,0,-2,0,8548,-21636],[2,1,-1,0,-7888,24208],[2,1,0,0,-6766,30824],[1,0,-1,0,-5163,-8379],[1,1,0,0,4987,-16675],[2,-1,1,0,4036,-12831],[2,0,2,0,3994,-10445],[4,0,0,0,3861,-11650],[2,0,-3,0,3665,14403],[0,1,-2,0,-2689,-7003],[2,0,-1,2,-2602,0],[2,-1,-2,0,2390,10056],[1,0,1,0,-2348,6322],[2,-2,0,0,2236,-9884],[0,1,2,0,-2120,5751],[0,2,0,0,-2069,0],[2,-2,-1,0,2048,-4950],[2,0,1,-2,-1773,4130],[2,0,0,2,-1595,0],[4,-1,-1,0,1215,-3958],[0,0,2,2,-1110,0]];
+const B=[[0,0,0,1,5128122],[0,0,1,1,280602],[0,0,1,-1,277693],[2,0,0,-1,173237],[2,0,-1,1,55413],[2,0,-1,-1,46271],[2,0,0,1,32573],[0,0,2,1,17198],[2,0,1,-1,9266],[0,0,2,-1,8822],[2,-1,0,-1,8216],[2,0,-2,-1,4324],[2,0,1,1,4200]];
+function moonSun(ms){
+  const T=(ms/DAY+2440587.5+69/86400-2451545)/36525;
+  const L=218.3164477+481267.88123421*T,D=297.8501921+445267.1114034*T,M=357.5291092+35999.0502909*T,N=134.9633964+477198.8675055*T,F=93.272095+483202.0175233*T,E=1-.002516*T;
+  let l=3958*S(119.75+131.849*T)+1962*S(L-F)+318*S(53.09+479264.29*T),r=0,b=0;
+  for(const[a,m,n,f,s,c]of LR){const x=a*D+m*M+n*N+f*F,e=m?E:1;l+=s*e*S(x);r+=c*e*C(x)}
+  for(const[a,m,n,f,s]of B)b+=s*(m?E:1)*S(a*D+m*M+n*N+f*F);
+  const Ls=280.46646+36000.76983*T,sl=Ls+(1.914602-.004817*T)*S(M)+.019993*S(2*M)+.000289*S(3*M)-.00569;
+  return{lon:mod(L+l/1e6,360),lat:b/1e6,dist:385000.56+r/1000,sl:mod(sl,360),eps:23.4393-.013*T};
+}
+function eq(lon,lat,e){return{ra:deg(Math.atan2(S(lon)*C(e)-Math.tan(rad(lat))*S(e),C(lon))),dec:deg(Math.asin(S(lat)*C(e)+C(lat)*S(e)*S(lon)))}}
+const pa=(o,t)=>deg(Math.atan2(C(t.dec)*S(t.ra-o.ra),S(t.dec)*C(o.dec)-C(t.dec)*S(o.dec)*C(t.ra-o.ra)));
+const elong=ms=>{const q=moonSun(ms);return mod(q.lon-q.sl,360)};
+function hor(p,ms,o){
+  const H=280.46061837+360.98564736629*(ms/DAY+2440587.5-2451545)+p.lon-o.ra;
+  return{H:mod(H+180,360)-180,alt:deg(Math.asin(S(p.lat)*S(o.dec)+C(p.lat)*C(o.dec)*C(H))),az:mod(deg(Math.atan2(S(H),C(H)*S(p.lat)-Math.tan(rad(o.dec))*C(p.lat)))+180,360)};
+}
+function look(p,ms){
+  const q=moonSun(ms),m=eq(q.lon,q.lat,q.eps),s=eq(q.sl,0,q.eps),h=hor(p,ms,m),sh=hor(p,ms,s);
+  const par=deg(Math.asin(6378.14/q.dist))*C(h.alt),alt=h.alt-par; // 地面から見る分のずれ
+  const tilt=deg(Math.atan2(S(h.H),Math.tan(rad(p.lat))*C(m.dec)-S(m.dec)*C(h.H)));
+  const e=mod(q.lon-q.sl,360),ps=deg(Math.acos(C(q.lat)*C(q.lon-q.sl)));
+  return{alt,az:h.az,H:h.H,sun:sh.alt,dist:q.dist,e,k:(1-Math.cos(rad(ps)))/2,lit:pa(m,s),north:pa(m,{ra:270,dec:90-q.eps}),q:tilt,diam:2*deg(Math.asin(1737.4/q.dist))*60};
+}
+const RISE=-.585; // 大気で浮き上がって見える分
+function crossings(p,a,b,f){const out=[],st=10*MIN;let x=f(a);for(let t=a;t<b;t+=st){const y=f(t+st);if(x<0!==y<0&&Math.abs(x-y)<90){let l=t,h=t+st;for(let i=0;i<16;i++){const c=(l+h)/2;(f(c)<0)===(x<0)?l=c:h=c}out.push({t:l,up:y>x})}x=y}return out}
+function events(p,a,b){
+  const c=crossings(p,a,b,t=>look(p,t).alt-RISE),n=crossings(p,a,b,t=>look(p,t).H).filter(x=>x.up);
+  return{rise:(c.find(x=>x.up)||{}).t,set:(c.find(x=>!x.up)||{}).t,top:(n[0]||{}).t};
+}
+// ang度（0=新月,180=満月）になる時刻をfromのあとで探す
+function phase(from,ang){let t=from+mod(ang-elong(from),360)/360*29.530588*DAY;for(let i=0;i<6;i++)t-=(mod(elong(t)-ang+180,360)-180)/360*29.530588*DAY;return t}
+function age(ms){let t=phase(ms-31*DAY,0),n;while((n=phase(t+20*DAY,0))<=ms)t=n;return(ms-t)/DAY}
+function fulls(y){const a=[];let t=phase(Date.UTC(y,0,1)-9*36e5,180);const end=Date.UTC(y+1,0,1)-9*36e5;while(t<end){a.push({t,diam:look(PLACES[2],t).diam,dist:moonSun(t).dist});t=phase(t+20*DAY,180)}return a}
+/*END*/
+
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,"0");
+const DIRS=["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
+const dirName=a=>DIRS[Math.round(a/22.5)%16];
+const jst=t=>new Date(t+9*36e5),jt=t=>{const d=jst(t);return`${d.getUTCMonth()+1}/${d.getUTCDate()} ${d.getUTCHours()}:${pad(d.getUTCMinutes())}`};
+const lab=m=>{m=Math.round(m);return(m>=1440?"翌 ":"")+Math.floor(m%1440/60)+":"+pad(m%60)};
+function name(e){
+  if(e<8||e>352)return"新月";if(e<62)return"三日月のころ";if(e<82)return"上弦に近い月";if(e<=98)return"上弦の月（半月）";
+  if(e<172)return"ふくらんでいく月";if(e<=188)return"満月";if(e<262)return"欠けていく月";if(e<=278)return"下弦の月（半月）";return"明け方の細い月";
+}
+// 月の海 [東経,北緯,半径]（本当の位置にもとづく）
+const SEA=[[-16,33,.33],[17,27,.2],[30,9,.24],[59,17,.13],[51,-6,.2],[35,-15,.11],[-15,-20,.2],[-39,-24,.13],[-52,20,.3],[-45,3,.25],[-23,-9,.15],[3,13,.08],[-25,56,.12],[2,57,.13],[25,56,.1],[-33,45,.12]];
+let gid=0;
+function moonSvg(k,lit,north,opt={}){
+  const id="g"+(gid++),R=100;let sea="";
+  for(const[lo,la,r]of SEA){const x=C(la)*S(lo),y=S(la),z=Math.sqrt(Math.max(.05,1-x*x-y*y)),a=deg(Math.atan2(-y,x));
+    sea+=`<ellipse cx="${(x*R).toFixed(1)}" cy="${(-y*R).toFixed(1)}" rx="${(r*R*z).toFixed(1)}" ry="${r*R}" transform="rotate(${a.toFixed(1)} ${(x*R).toFixed(1)} ${(-y*R).toFixed(1)})"/>`}
+  const full=k>.5?1:0,ry=Math.abs(2*k-1)*R;
+  let o=`<defs><clipPath id="${id}"><circle r="${R}"/></clipPath><radialGradient id="${id}b"><stop offset=".6" stop-color="#fff4cf"/><stop offset="1" stop-color="#f1d88f"/></radialGradient><filter id="${id}f"><feGaussianBlur stdDeviation="3.5"/></filter></defs>`;
+  if(opt.glow)o+=`<circle r="${R+6+20*k}" fill="#ffe9a8" opacity="${(.16*k).toFixed(2)}"/><circle r="${R+6}" fill="#ffe9a8" opacity="${(.2*k).toFixed(2)}"/>`;
+  o+=`<g transform="rotate(${(-north).toFixed(1)})"><circle r="${R}" fill="url(#${id}b)"/><g clip-path="url(#${id})"><g fill="#ab9a78" opacity=".75"${opt.big?` filter="url(#${id}f)"`:""}>${sea}</g></g><circle cx="-14" cy="68" r="5" fill="#fffbe8"/><circle cx="-34" cy="-17" r="4" fill="#fffbe8"/></g>`;
+  o+=`<g transform="rotate(${(-lit).toFixed(1)})"><path d="M ${-R-1} 0 A ${R+1} ${R+1} 0 0 0 ${R+1} 0 A ${R+1} ${ry} 0 0 ${full} ${-R-1} 0 Z" fill="#131b3a" opacity=".93"/></g>`;
+  if(opt.rabbit){const t=(x,y,s)=>`<text transform="translate(${x} ${y}) rotate(${north.toFixed(1)})" text-anchor="middle" font-size="13" font-weight="bold" fill="#c0202e" stroke="#fff" stroke-width="3" paint-order="stroke">${s}</text>`;
+    o+=`<g transform="rotate(${(-north).toFixed(1)})"><g fill="none" stroke="#e8505b" stroke-width="3" stroke-linejoin="round"><ellipse cx="49" cy="-15" rx="24" ry="22"/><ellipse cx="74" cy="10" rx="11" ry="23" transform="rotate(-14 74 10)"/><ellipse cx="55" cy="27" rx="9" ry="17" transform="rotate(-22 55 27)"/><path d="M 36 -34 Q 20 -66 -20 -80 Q -62 -76 -84 -34 Q -86 6 -56 8 Q -22 -4 26 -22"/><ellipse cx="-39" cy="38" rx="38" ry="19"/></g>${t(49,-12,"顔")}${t(72,34,"耳")}${t(-26,-36,"からだ")}${t(-39,42,"うす")}</g>`}
+  return o;
+}
+let here=null,rabbit=false,calY,calM;
+const place=()=>$("place").value==="here"?here:PLACES[+$("place").value];
+const ymd=()=>$("date").value.split("-").map(Number);
+const setDate=(y,m,d)=>{const x=new Date(Date.UTC(y,m-1,d));$("date").value=x.getUTCFullYear()+"-"+pad(x.getUTCMonth()+1)+"-"+pad(x.getUTCDate())};
+function goNow(eight){
+  const z=new Date(),p=place(),off=TZ(p,z.getFullYear(),z.getMonth()+1,z.getDate()),d=new Date(z.getTime()+off*36e5);
+  let m=d.getUTCHours()*60+d.getUTCMinutes(),back=eight?(m<300?1:0):(m<720?1:0);
+  setDate(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()-back);
+  $("t").value=eight?1200:Math.round((m+back*1440)/5)*5;
+}
+function banner(){
+  const now=Date.now(),t=phase(now,180),y=jst(t).getUTCFullYear(),F=fulls(y),big=F.reduce((a,b)=>b.diam>a.diam?b:a),isBig=Math.abs(big.t-t)<DAY;
+  const h=Math.floor((t-now)/36e5),left=h>=48?`あと ${Math.floor(h/24)} 日`:h>=1?`あと ${h} 時間`:"もうすぐ";
+  const last=phase(now-29*DAY,180);
+  $("banner").textContent=now-last<16*36e5&&now>last?`🌕 ${jt(last)} に満月になりました。今夜の月もまんまる！`:`次の満月は ${jt(t)}（${left}）`+(isBig?` ⭐ ${y}年でいちばん大きい満月！`:"");
+}
+function draw(){
+  const p=place(),[y,m,d]=ymd(),tm=+$("t").value;if(!y||!p)return;
+  const a=utc(p,y,m,d,720),ms=utc(p,y,m,d,tm),s=look(p,ms),ev=events(p,a,a+DAY),mn=t=>720+(t-a)/MIN;
+  $("tlabel").textContent=lab(tm);
+  const up=s.alt>RISE;
+  const c=s.sun>0?["#5b9be0","#b9dcff"]:s.sun>-8?["#27376f","#e08a6a"]:["#0a1030","#25336e"];
+  $("sky").style.background=`linear-gradient(${c[0]},${c[1]})`;
+  $("moon").innerHTML=(up?"":`<g opacity=".28">`)+moonSvg(s.k,s.lit-s.q,s.north-s.q,{glow:up,rabbit,big:1})+(up?"":`</g><text text-anchor="middle" y="6" font-size="17" font-weight="bold" fill="#fff">地平線の下にいます</text>`);
+  $("sDir").textContent=up?dirName(s.az):"—";
+  $("sAlt").textContent=up?`${Math.max(0,s.alt).toFixed(0)}°（✊${Math.max(0,s.alt/10).toFixed(1)}）`:"しずんでいる";
+  const no=ev.rise||ev.set?"なし":up?"ずっと出ている":"のぼらない";$("sRise").textContent=ev.rise?lab(mn(ev.rise)):no;$("sSet").textContent=ev.set?lab(mn(ev.set)):no;
+  $("sTop").textContent=ev.top?lab(mn(ev.top)):"なし";
+  const ag=age(ms);
+  $("sAge").textContent=`${ag.toFixed(1)}・${(s.k*100).toFixed(0)}%`;$("sDist").textContent=(Math.round(s.dist/1000)/10).toFixed(1)+" 万km";
+  let msg=`お月さまくん：「ぼくはいま、${name(s.e)}。`;
+  if(!up){const n=ev.rise&&ev.rise>ms?`${lab(mn(ev.rise))} に ${dirName(look(p,ev.rise).az)} からのぼるよ」`:"この夜はもうのぼらないよ。日付を変えてみて」";msg+=n}
+  else if(s.sun>0)msg+=`昼の空にもいるんだよ。${dirName(s.az)}をさがしてみて」`;
+  else msg+=`${dirName(s.az)}の空、${s.alt<15?"低いところ":s.alt>60?"見上げるほど高いところ":"げんこつ"+Math.round(s.alt/10)+"個分の高さ"}にいるよ」`;
+  $("say").textContent=msg;
+  pano(p,a,ms,s,up);cmp(y,m,d);
+  if(calY!==y||calM!==m){calY=y;calM=m}
+  cal();size(y);
+}
+function pano(p,a,ms,s,up){
+  const G=140,off=p.lat>=0?0:180,X=az=>mod(az-off,360),Y=al=>G-al/90*125;let o=`<defs><linearGradient id="ps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1030"/><stop offset="1" stop-color="#2b3a7c"/></linearGradient></defs><rect width="360" height="${G}" rx="10" fill="url(#ps)"/><rect y="${G}" width="360" height="30" fill="#24402f"/>`;
+  for(const h of[30,60])o+=`<line x1="0" x2="360" y1="${Y(h)}" y2="${Y(h)}" stroke="#47549a" stroke-dasharray="2 5"/><text x="3" y="${Y(h)-3}" font-size="9" fill="#aeb9e6">${h}°</text>`;
+  for(const[n,z]of[["北",0],["北東",45],["東",90],["南東",135],["南",180],["南西",225],["西",270],["北西",315]]){const x=X(z);o+=`<text x="${Math.max(8,x)}" y="${G+19}" font-size="${n.length>1?10:14}" font-weight="bold" text-anchor="middle" fill="#fff">${n}</text>`}
+  let last=-99;
+  for(let t=0;t<=1440;t+=15){const l=look(p,a+t*MIN);if(l.alt<RISE)continue;const x=X(l.az),yy=Y(Math.max(0,l.alt)),hr=t%60===0;o+=`<circle cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="${hr?2.4:1.1}" fill="#ffe9a8" opacity="${hr?1:.6}"/>`;
+    if(t%120===0&&Math.abs(x-last)>22&&x>14&&x<346){o+=`<text x="${x.toFixed(1)}" y="${(yy>G-18?yy-6:yy+15).toFixed(1)}" font-size="9" text-anchor="middle" fill="#dfe6ff">${(12+t/60)%24}時</text>`;last=x}}
+  if(up)o+=`<g transform="translate(${X(s.az).toFixed(1)} ${Y(Math.max(0,s.alt)).toFixed(1)}) scale(.1)">${moonSvg(s.k,s.lit-s.q,s.north-s.q,{glow:1})}</g>`;
+  $("pano").innerHTML=o;
+}
+function cmp(y,m,d){
+  const list=[...PLACES];if(here)list.unshift(here);const cur=place();
+  let o=`<tr><th>場所</th><th>夜8時の月</th><th>方角</th><th>高さ</th><th>月の出</th><th>月の入り</th></tr>`;
+  for(const p of list){const a=utc(p,y,m,d,720),s=look(p,a+480*MIN),e=events(p,a,a+DAY),up=s.alt>RISE,f=t=>t?lab(720+(t-a)/MIN):"—";
+    o+=`<tr class="${p===cur?"me":""}"><td>${p.n.split("（")[0]}</td><td>${up?`<svg viewBox="-104 -104 208 208" aria-hidden="true">${moonSvg(s.k,s.lit-s.q,s.north-s.q)}</svg>`:"見えない"}</td><td>${up?dirName(s.az):"—"}</td><td>${up?s.alt.toFixed(0)+"°":"—"}</td><td>${f(e.rise)}</td><td>${f(e.set)}</td></tr>`}
+  $("cmp").innerHTML=o;$("cmpNote").textContent=`${m}月${d}日、それぞれの場所の夜8時。形はほとんど同じでも、かたむきがちがいます。`;
+}
+function cal(){
+  const[y0,m0,d0]=ymd(),y=calY,m=calM,n=new Date(Date.UTC(y,m,0)).getUTCDate(),w=new Date(Date.UTC(y,m-1,1)).getUTCDay(),J=PLACES[2],mk={};
+  for(const[ang,nm]of[[0,"新月"],[90,"上弦"],[180,"満月"],[270,"下弦"]]){let t=phase(Date.UTC(y,m-1,1)-9*36e5,ang);while(jst(t).getUTCMonth()===m-1&&jst(t).getUTCFullYear()===y){mk[jst(t).getUTCDate()]=nm;t=phase(t+20*DAY,ang)}}
+  $("calT").textContent=`${y}年${m}月`;
+  let o=["日","月","火","水","木","金","土"].map(x=>`<div>${x}</div>`).join("")+"<div></div>".repeat(w);
+  for(let i=1;i<=n;i++){const s=look(J,Date.UTC(y,m-1,i,11));o+=`<button data-d="${i}" class="${y===y0&&m===m0&&i===d0?"on":""}" aria-label="${m}月${i}日 ${mk[i]||""}">${i}<svg viewBox="-104 -104 208 208" aria-hidden="true">${moonSvg(s.k,s.lit,s.north)}</svg><small>${mk[i]||""}</small></button>`}
+  $("cal").innerHTML=o;
+}
+let sizeY;
+function size(y){
+  if(sizeY===y)return;sizeY=y;
+  const F=fulls(y),mx=F.reduce((a,b)=>b.diam>a.diam?b:a),mi=F.reduce((a,b)=>b.diam<a.diam?b:a),R=66,r=R*mi.diam/mx.diam,w=340/F.length;
+  const g=(f,x,rr,t)=>`<g transform="translate(${x} 74) scale(${rr/100})">${moonSvg(1,0,0)}</g><text x="${x}" y="158" font-size="11" font-weight="bold" text-anchor="middle" fill="#fff">${t} ${jt(f.t).split(" ")[0]}</text>`;
+  let o=g(mi,95,r,"いちばん小さい")+g(mx,265,R,"いちばん大きい");
+  F.forEach((f,i)=>{const h=4+(f.diam-mi.diam)/(mx.diam-mi.diam)*24,x=10+w*i;o+=`<rect x="${x+3}" y="${200-h}" width="${w-6}" height="${h}" rx="3" fill="${f===mx?"#e8505b":"#ffe9a8"}"/><text x="${x+w/2}" y="212" font-size="8.5" text-anchor="middle" fill="#aeb9e6">${jt(f.t).split(" ")[0]}</text>`});
+  $("size").innerHTML=o;
+  const u=mx.diam/mi.diam;
+  $("sizeNote").textContent=`${y}年の満月。月までの距離は ${(mi.dist/1e4).toFixed(1)}万km → ${(mx.dist/1e4).toFixed(1)}万km。いちばん大きい満月は、小さい満月より直径が約${((u-1)*100).toFixed(0)}%、面積が約${((u*u-1)*100).toFixed(0)}%大きく見えます。棒グラフは大きさの差を強調しています。`;
+}
+function eveMoon(){
+  const y=+$("yr").value;if(!(y>=1900&&y<=2100)){$("eveT").textContent="1900〜2100年で入れてね";$("eveN").textContent="";$("eveMoon").innerHTML="";return}
+  const t=Date.UTC(y,11,24,11),s=look(PLACES[2],t);
+  $("eveMoon").innerHTML=moonSvg(s.k,s.lit,s.north);
+  $("eveT").textContent=`${y}年のイブは「${name(s.e)}」`;
+  const near=[];for(let i=1900;i<=2100;i++){const f=phase(Date.UTC(i,11,23,15),180);if(f<Date.UTC(i,11,25,15))near.push([i,jst(f).getUTCDate()])}
+  const nx=near.find(x=>x[0]>y),pv=near.filter(x=>x[0]<y).pop(),me=near.find(x=>x[0]===y),w=x=>`${x[0]}年（${x[1]===24?"イブ":"クリスマス"}）`;
+  $("eveN").textContent=`月齢 ${age(t).toFixed(1)}・光っている割合 ${(s.k*100).toFixed(0)}%。`+(me?`この年は${me[1]===24?"イブ":"クリスマス"}に満月になる、めずらしい年！ `:"")+`満月がイブかクリスマスに重なるのは、${pv?"前は"+w(pv):""}${pv&&nx?"、":""}${nx?"次は"+w(nx):""}（日本時間）。`;
+}
+const KEY="otsukisama",HEAD=["日付","場所","時刻","形","方角","高さ","月齢"];
+const getLog=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
+function renderLog(){const r=getLog();$("log").innerHTML=r.length?[HEAD,...r].map((x,i)=>`<tr>${x.map(c=>i?`<td>${c}</td>`:`<th>${c}</th>`).join("")}</tr>`).join(""):`<tr><td class="mini">まだ記録がありません。②の「観察の記録に追加」を押してね。</td></tr>`}
+function init(){
+  PLACES.forEach((p,i)=>$("place").add(new Option(p.n,i)));
+  goNow(true);$("yr").value=2026;
+  for(const id of["place","date","t"])$(id).oninput=()=>{if(id==="date")calY=0;draw()};
+  $("now").onclick=()=>{goNow(false);calY=0;draw()};
+  $("eve").onclick=()=>{setDate(ymd()[0]||new Date().getFullYear(),12,24);$("t").value=1200;calY=0;draw()};
+  $("top").onclick=()=>{const p=place(),a=utc(p,...ymd(),720),e=events(p,a,a+DAY);if(e.top){$("t").value=720+Math.round((e.top-a)/MIN/5)*5;draw()}};
+  $("callSanta").onclick=()=>{const s=$("santa");s.classList.remove("fly");void s.offsetWidth;s.classList.add("fly")};
+  $("santa").onanimationend=e=>e.target.classList.remove("fly");
+  $("usagi").onclick=()=>{rabbit=!rabbit;$("usagi").setAttribute("aria-pressed",rabbit);draw()};
+  const mv=k=>{const x=new Date(Date.UTC(calY,calM-1+k,1));calY=x.getUTCFullYear();calM=x.getUTCMonth()+1;cal()};
+  $("prev").onclick=()=>mv(-1);$("next").onclick=()=>mv(1);
+  $("cal").onclick=e=>{const b=e.target.closest("button");if(b){setDate(calY,calM,+b.dataset.d);draw();$("sky").scrollIntoView({behavior:"smooth",block:"center"})}};
+  $("yr").oninput=eveMoon;
+  const locate=quiet=>{
+    if(!navigator.geolocation){if(!quiet)alert("この端末では場所を取れません");return}
+    navigator.geolocation.getCurrentPosition(g=>{
+      const la=g.coords.latitude,lo=g.coords.longitude;
+      here={n:"いまの場所",lat:+la.toFixed(2),lon:+lo.toFixed(2),tz:9,dst:"local"};
+      if(![...$("place").options].some(o=>o.value==="here"))$("place").add(new Option(here.n,"here"),0);
+      $("place").value="here";draw();
+    },()=>{if(!quiet)alert("場所を取れませんでした（設定で位置情報の許可が必要です）")},{timeout:10000,maximumAge:3600000});
+  };
+  $("here").onclick=()=>locate(false);
+  $("add").onclick=()=>{const p=place(),[y,m,d]=ymd(),ms=utc(p,y,m,d,+$("t").value),s=look(p,ms),up=s.alt>RISE,r=getLog();
+    r.push([`${y}/${m}/${d}`,p.n,lab(+$("t").value),name(s.e),up?dirName(s.az):"しずんでいる",up?Math.max(0,s.alt).toFixed(0)+"°":"—",age(ms).toFixed(1)]);
+    localStorage.setItem(KEY,JSON.stringify(r));renderLog();$("add").textContent="✅ 追加しました";setTimeout(()=>$("add").textContent="📝 観察の記録に追加",1500)};
+  $("copy").onclick=()=>navigator.clipboard.writeText([HEAD,...getLog()].map(x=>x.join("\t")).join("\n")).then(()=>$("msg").textContent="コピーしました。スプレッドシートに貼れます。",()=>$("msg").textContent="コピーできませんでした");
+  $("clear").onclick=()=>{if(confirm("記録をすべて消しますか？")){localStorage.removeItem(KEY);renderLog()}};
+  banner();draw();eveMoon();renderLog();locate(true);
+}
+init();
+</script>
+</body>
+</html>
