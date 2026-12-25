@@ -156,13 +156,12 @@ footer{text-align:center;font-size:.85rem;color:var(--soft);margin:18px 0 8px}
 <script>
 /*CALC*/
 const PLACES=[
-  {n:"上越（新潟）",lat:37.15,lon:138.24,tz:9},
-  {n:"札幌",lat:43.06,lon:141.35,tz:9},
   {n:"東京",lat:35.66,lon:139.74,tz:9},
+  {n:"札幌",lat:43.06,lon:141.35,tz:9},
   {n:"那覇",lat:26.21,lon:127.68,tz:9},
   {n:"嘉義（台湾）",lat:23.48,lon:120.45,tz:8},
   {n:"シンガポール",lat:1.35,lon:103.82,tz:8},
-  {n:"チカラン（インドネシア）",lat:-6.31,lon:107.15,tz:7},
+  {n:"ナイロビ（ケニア）",lat:-1.29,lon:36.82,tz:3},
   {n:"シドニー（オーストラリア）",lat:-33.87,lon:151.21,tz:10,dst:"au"},
   {n:"トロムソ（ノルウェー・北極圏）",lat:69.65,lon:18.96,tz:1,dst:"eu"},
 ];
@@ -216,7 +215,7 @@ function events(p,a,b){
 // ang度（0=新月,180=満月）になる時刻をfromのあとで探す
 function phase(from,ang){let t=from+mod(ang-elong(from),360)/360*29.530588*DAY;for(let i=0;i<6;i++)t-=(mod(elong(t)-ang+180,360)-180)/360*29.530588*DAY;return t}
 function age(ms){let t=phase(ms-31*DAY,0),n;while((n=phase(t+20*DAY,0))<=ms)t=n;return(ms-t)/DAY}
-function fulls(y){const a=[];let t=phase(Date.UTC(y,0,1)-9*36e5,180);const end=Date.UTC(y+1,0,1)-9*36e5;while(t<end){a.push({t,diam:look(PLACES[2],t).diam,dist:moonSun(t).dist});t=phase(t+20*DAY,180)}return a}
+function fulls(y){const a=[];let t=phase(Date.UTC(y,0,1)-9*36e5,180);const end=Date.UTC(y+1,0,1)-9*36e5;while(t<end){a.push({t,diam:look(PLACES[0],t).diam,dist:moonSun(t).dist});t=phase(t+20*DAY,180)}return a}
 /*END*/
 
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,"0");
@@ -301,7 +300,7 @@ function cmp(y,m,d){
   $("cmp").innerHTML=o;$("cmpNote").textContent=`${m}月${d}日、それぞれの場所の夜8時。形はほとんど同じでも、かたむきがちがいます。`;
 }
 function cal(){
-  const[y0,m0,d0]=ymd(),y=calY,m=calM,n=new Date(Date.UTC(y,m,0)).getUTCDate(),w=new Date(Date.UTC(y,m-1,1)).getUTCDay(),J=PLACES[2],mk={};
+  const[y0,m0,d0]=ymd(),y=calY,m=calM,n=new Date(Date.UTC(y,m,0)).getUTCDate(),w=new Date(Date.UTC(y,m-1,1)).getUTCDay(),J=PLACES[0],mk={};
   for(const[ang,nm]of[[0,"新月"],[90,"上弦"],[180,"満月"],[270,"下弦"]]){let t=phase(Date.UTC(y,m-1,1)-9*36e5,ang);while(jst(t).getUTCMonth()===m-1&&jst(t).getUTCFullYear()===y){mk[jst(t).getUTCDate()]=nm;t=phase(t+20*DAY,ang)}}
   $("calT").textContent=`${y}年${m}月`;
   let o=["日","月","火","水","木","金","土"].map(x=>`<div>${x}</div>`).join("")+"<div></div>".repeat(w);
@@ -321,7 +320,7 @@ function size(y){
 }
 function eveMoon(){
   const y=+$("yr").value;if(!(y>=1900&&y<=2100)){$("eveT").textContent="1900〜2100年で入れてね";$("eveN").textContent="";$("eveMoon").innerHTML="";return}
-  const t=Date.UTC(y,11,24,11),s=look(PLACES[2],t);
+  const t=Date.UTC(y,11,24,11),s=look(PLACES[0],t);
   $("eveMoon").innerHTML=moonSvg(s.k,s.lit,s.north);
   $("eveT").textContent=`${y}年のイブは「${name(s.e)}」`;
   const near=[];for(let i=1900;i<=2100;i++){const f=phase(Date.UTC(i,11,23,15),180);if(f<Date.UTC(i,11,25,15))near.push([i,jst(f).getUTCDate()])}
@@ -360,7 +359,7 @@ function init(){
     localStorage.setItem(KEY,JSON.stringify(r));renderLog();$("add").textContent="✅ 追加しました";setTimeout(()=>$("add").textContent="📝 観察の記録に追加",1500)};
   $("copy").onclick=()=>navigator.clipboard.writeText([HEAD,...getLog()].map(x=>x.join("\t")).join("\n")).then(()=>$("msg").textContent="コピーしました。スプレッドシートに貼れます。",()=>$("msg").textContent="コピーできませんでした");
   $("clear").onclick=()=>{if(confirm("記録をすべて消しますか？")){localStorage.removeItem(KEY);renderLog()}};
-  banner();draw();eveMoon();renderLog();locate(true);
+  banner();draw();eveMoon();renderLog();
 }
 init();
 </script>
